@@ -1,3 +1,9 @@
 # YOLOv8 from scratch
 <img width="1012" height="1060" alt="image" src="https://github.com/user-attachments/assets/1d9c92f3-734f-48ea-87f3-f0bffc13c7d9" />
 
+### References
+**YOLOv8**: https://arxiv.org/pdf/2408.15857
+**CIoU loss**: https://learnopencv.com/iou-loss-functions-object-detection/#ciou-complete-iou-loss
+**Distribution Focal Loss**: https://arxiv.org/pdf/2006.04388
+**ASND-yolo**: https://www.researchgate.net/publication/403634721_ASND-YOLO_An_Improved_Small_Object_Detection_Algorithm_for_UAV_Aerial_Images
+**TAL**: https://github.com/ultralytics/ultralytics/issues/18042
