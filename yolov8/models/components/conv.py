@@ -3,7 +3,7 @@ import torch.nn as nn
 from typing import Optional
 
 class Conv(nn.Module):
-  def __init__(self, c_in: int, c_out: int, k: int=1, s: int=1, p: Optional[int]=None, g: int=1):
+  def __init__(self, c_in: int, c_out: int, k: int=1, s: int=1, p: Optional[int]=None, g: int=1) -> None:
     super().__init__()
 
     if p is None:

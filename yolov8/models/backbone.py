@@ -9,7 +9,7 @@ from .components.utils import YOLO_SCALES, _scale_width, _scale_depth
 
 #backbone module
 class Backbone(nn.Module):
-  def __init__(self, scale: str="s", in_channels: int=3):
+  def __init__(self, scale: str="s", in_channels: int=3) -> None:
     super().__init__()
     if scale not in YOLO_SCALES:
       raise ValueError(f"Unknown scale: {scale}")
@@ -23,7 +23,7 @@ class Backbone(nn.Module):
     c5 = _scale_width(512, s, ratio=True)
 
     #core: pyramid 1->2->3->4->5
-    self.conv_p1 = Conv(in_channels, c1, k=3, s=2)
+    self.stem = Conv(in_channels, c1, k=3, s=2)
 
     self.conv_p2 = Conv(c1, c2, k=3, s=2)
     self.c2f_p2 = C2f(c2, c2, n=_scale_depth(3, s), shortcut=True)
@@ -43,7 +43,7 @@ class Backbone(nn.Module):
     self.out_channels: Dict[str, int] = {"c3": c3, "c4": c4, "c5": c5}
   
   def forward(self, x):
-    p1 = self.conv_p1(x)
+    p1 = self.stem(x)
     p2 = self.c2f_p2(self.conv_p2(p1))
     p3 = self.c2f_p3(self.conv_p3(p2))
     p4 = self.c2f_p4(self.conv_p4(p3))

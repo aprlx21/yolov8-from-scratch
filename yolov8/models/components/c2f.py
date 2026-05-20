@@ -4,7 +4,7 @@ from typing import Optional
 from .conv import Conv
 
 class Bottleneck(nn.Module):
-  def __init__(self, c_in: int, c_out:int, k=(3, 3), shortcut: bool=True, g: int=1, e: float=0.5):
+  def __init__(self, c_in: int, c_out:int, k=(3, 3), shortcut: bool=True, g: int=1, e: float=0.5) -> None:
     super().__init__()
     self.shortcut = shortcut and c_in == c_out
     c_ = max(1, int(c_in * e))
@@ -16,7 +16,7 @@ class Bottleneck(nn.Module):
     return x + self.conv2(self.conv1(x)) if self.shortcut else self.conv2(self.conv1(x))
 
 class C2f(nn.Module):
-  def __init__(self, c_in: int, c_out:int, n: int=1, shortcut: bool=True, g: int=1, e: float=0.5):
+  def __init__(self, c_in: int, c_out:int, n: int=1, shortcut: bool=True, g: int=1, e: float=0.5) -> None:
     super().__init__()
     c_half = max(1, c_out // 2)
     self.conv1 = Conv(c_in, c_out, k=1, s=1)

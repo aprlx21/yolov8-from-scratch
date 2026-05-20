@@ -3,7 +3,7 @@ import torch.nn as nn
 from .conv import Conv
 
 class SPPF(nn.Module):
-  def __init__(self, c_in: int, c_out: int, k=(5, 5, 5)):
+  def __init__(self, c_in: int, c_out: int, k=(5, 5, 5)) -> None:
     super().__init__()
     c_ = c_in // 2
     self.conv1 = Conv(c_in, c_, 1, 1)

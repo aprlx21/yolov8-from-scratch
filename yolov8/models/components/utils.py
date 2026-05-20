@@ -17,8 +17,8 @@ YOLO_SCALES = {
 }
 
 #scale ratio 8.0x
-def _scale_width(c: int, scale: BackboneScale, ratio: bool=False):
+def _scale_width(c: int, scale: BackboneScale, ratio: bool=False) -> int:
   return min(max(round(c * scale.width * (scale.ratio if ratio else 1) / 8) * 8, 8), scale.max_channels)
 
-def _scale_depth(n: int, scale: BackboneScale):
+def _scale_depth(n: int, scale: BackboneScale) -> int:
   return max(1, round(n * scale.depth))
