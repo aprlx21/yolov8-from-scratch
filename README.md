@@ -6,6 +6,10 @@
 ### Slide
 https://canva.link/agbz4vs0jgzff2t
 
+### Experimental Result
+<img width="389" height="389" alt="image" src="https://github.com/user-attachments/assets/87c6750e-c98f-45f2-915b-d7caa10ffdaf" />
+
+
 ### References
 * **YOLOv8**: https://arxiv.org/pdf/2408.15857
 * **CIoU loss**: https://learnopencv.com/iou-loss-functions-object-detection/#ciou-complete-iou-loss
