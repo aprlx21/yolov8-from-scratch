@@ -4,7 +4,8 @@ import torch.nn.functional as F
 
 def df_loss(
   reg_logits: torch.Tensor, 
-  target_dist: torch.Tensor 
+  target_dist: torch.Tensor,
+  weight: torch.Tensor | None = None,
 ) -> torch.Tensor:
   """
   Inputs:
@@ -26,8 +27,12 @@ def df_loss(
 
   loss_l = F.cross_entropy(reg_flat, tl_flat, reduction="none") * wl_flat
   loss_r = F.cross_entropy(reg_flat, tr_flat.clamp(max=reg_logits.shape[-1] - 1), reduction="none") * wr_flat
+  loss = (loss_l + loss_r).view(target_dist.shape)
 
-  return (loss_l + loss_r).mean()
+  if weight is not None:
+    return (loss.mean(dim=-1) * weight).sum()
+
+  return loss.mean()
 
 """Distribution Focal Loss-style integration layer (YOLOv8 style)."""
 class DFL(nn.Module):
