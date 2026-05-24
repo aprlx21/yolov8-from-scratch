@@ -16,3 +16,4 @@ https://canva.link/agbz4vs0jgzff2t
 * **Distribution Focal Loss**: https://arxiv.org/pdf/2006.04388
 * **ASND-yolo**: https://www.researchgate.net/publication/403634721_ASND-YOLO_An_Improved_Small_Object_Detection_Algorithm_for_UAV_Aerial_Images
 * **TAL**: https://github.com/ultralytics/ultralytics/issues/18042
+* **Bias intialization**: https://gitlab.com/ultralytics/yolov3/-/work_items/460?utm_source=chatgpt.com
