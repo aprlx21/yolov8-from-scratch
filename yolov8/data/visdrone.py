@@ -23,7 +23,6 @@ class VisDroneMini(Dataset):
         fname = self.files[idx]
         img = cv2.imread(os.path.join(self.img_dir, fname))
         h0, w0 = img.shape[:2]
-        img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
         img = cv2.resize(img, (self.img_size, self.img_size))
         img = torch.from_numpy(img).permute(2, 0, 1).float() / 255.0
 
@@ -45,7 +44,7 @@ class VisDroneMini(Dataset):
                     continue
 
                 x, y, w, h, score, cat = vals[:6]
-                if score == 0 or cat not in VISDRONE_CLASSES or w < 2 or h < 2:
+                if cat not in VISDRONE_CLASSES or w < 2 or h < 2:
                     continue
                 x1 = x * sx; y1 = y * sy
                 x2 = (x + w) * sx; y2 = (y + h) * sy
