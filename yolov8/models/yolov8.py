@@ -9,15 +9,15 @@ Pipeline:
 
 import torch
 import torch.nn as nn
-from torchvision.ops import nms
+from torchvision.ops import batched_nms
 
 from .backbone import Backbone
 from .neck import Neck
 from .head import Head
 from .components.utils import YOLO_SCALES
 
-from losses.dfl import DFL
-from losses.utils import make_anchors, dist2bbox, cxcywh_to_xyxy
+from ..losses.dfl import DFL
+from ..losses.utils import make_anchors, dist2bbox, cxcywh_to_xyxy
 # from ..losses.utils import 
 
 from dataclasses import dataclass
@@ -83,13 +83,18 @@ class Yolov8(nn.Module):
     #B3: Cls scores
     scores = cls_all.sigmoid() #(B, C, N)
     max_scores, max_cls = scores.max(dim=1) #(B, N)
+
+    #B4: Bacthed NMS
     results = []
+    img_h, img_w = x.shape[-2:]
     for i in range(b):
       keep = max_scores[i] > score_thr
       boxes_i = boxes[i, keep]
       scores_i = max_scores[i, keep]
       cls_i = max_cls[i, keep]
-      keep_nms = nms(boxes_i, scores_i, iou_thr)
+      boxes_i[:, [0, 2]] = boxes_i[:, [0, 2]].clamp(0, img_w)
+      boxes_i[:, [1, 3]] = boxes_i[:, [1, 3]].clamp(0, img_h)
+      keep_nms = batched_nms(boxes_i, scores_i, cls_i, iou_thr)
       boxes_i = boxes_i[keep_nms]
       scores_i = scores_i[keep_nms]
       cls_i = cls_i[keep_nms]
@@ -97,7 +102,7 @@ class Yolov8(nn.Module):
 
     return results
   
-def build_yolov8(scale: str = "s", num_classes: int=10, reg_max: int=16):
-  return Yolov8(YOLOConfig(scale=scale, num_classes=num_classes, reg_max=reg_max))
+def build_yolov8(cfg: YOLOConfig | None = None) -> Yolov8:
+    return Yolov8(cfg or YOLOConfig())
   
   

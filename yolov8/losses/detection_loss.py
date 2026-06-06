@@ -87,24 +87,26 @@ class DetectionLoss(nn.Module):
         gb #pixels
       )
       #B5: Loss calculation
+      target_scores_sum = tgt_scores.sum().clamp(min=1.0)
       # --- Classification (BCE with soft targets) ---
       loss_cls_i = F.binary_cross_entropy_with_logits(
           cls_all[i],
           tgt_scores,
           reduction="none"
       ).sum()
-      denom = pos_mask.sum()
-      loss_cls_i = loss_cls_i / max(denom, 1)
+      loss_cls_i = loss_cls_i / target_scores_sum
       total_loss_cls += loss_cls_i
 
       if pos_mask.any():
         # --- Box regression in pixel coords (CIOU loss) ---
         pred_boxes_pos = pred_xyxy[i][pos_mask]
         tgt_boxes_pos = tgt_bboxes[pos_mask]
+        box_weights = tgt_scores.sum(dim=-1)[pos_mask]
         loss_box_i = ciou_loss(
           xyxy_to_cxcywh(pred_boxes_pos),
           xyxy_to_cxcywh(tgt_boxes_pos)
-        ).mean()
+        )
+        loss_box_i = (loss_box_i * box_weights).sum() / target_scores_sum
         total_loss_box += loss_box_i
         # --- DFL ---
         # convert target bbox to stride-unit distances
@@ -115,7 +117,8 @@ class DetectionLoss(nn.Module):
           self.reg_max
         )
         reg_logits_pos = reg_all[i][pos_mask] 
-        loss_dfl_i = df_loss(reg_logits_pos, tgt_dist)
+        loss_dfl_i = df_loss(reg_logits_pos, tgt_dist, weight=box_weights)
+        loss_dfl_i = loss_dfl_i / target_scores_sum
         total_loss_dfl += loss_dfl_i
         n_pos_total += (pos_mask.sum().item())
 

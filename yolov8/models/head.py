@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+import math
 
 from .components.conv import Conv
 from .components.utils import YOLO_SCALES, _scale_width, _scale_depth
@@ -17,11 +18,18 @@ class Detect(nn.Module):
       self.convcls_1 = Conv(channels, channels, 3, 1)
       self.convcls_2 = Conv(channels, channels, 3, 1)
       self.convcls_2d = nn.Conv2d(channels, num_classes, 1, 1)
+      self.num_classes = num_classes
   
   def forward(self, x):
     bb_out = self.convbb_2d(self.convbb_2(self.convbb_1(x)))
     cls_out = self.convcls_2d(self.convcls_2(self.convcls_1(x)))
     return (cls_out, bb_out)
+
+  def bias_init(self, stride: int, img_size: int = 640) -> None:
+    nn.init.constant_(self.convbb_2d.bias, 1.0)
+    prior = 5.0 / self.num_classes / (img_size / stride) ** 2
+    nn.init.constant_(self.convcls_2d.bias, math.log(prior / (1.0 - prior)))
+
 class Head(nn.Module):
   def __init__(self, scale: str="s", reg_max: int=16, num_classes: int=10):
     super().__init__()
@@ -40,6 +48,11 @@ class Head(nn.Module):
 
     self.reg_max = reg_max 
     self.num_classes = num_classes
+    self.bias_init()
+
+  def bias_init(self, strides=(8, 16, 32), img_size: int = 640) -> None:
+    for detect, stride in zip((self.detect_p3, self.detect_p4, self.detect_p5), strides):
+      detect.bias_init(stride, img_size)
   
   def forward(self, x):
     p3 = self.detect_p3(x["p3"])
