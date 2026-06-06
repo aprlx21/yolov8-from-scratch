@@ -6,6 +6,16 @@
 ### Slide
 https://canva.link/agbz4vs0jgzff2t
 
+### Prediction
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/79b7544c-544e-42b9-b2a5-8ead6ffd254b" />
+
+### mAP@0.5
+* scale n
+* epochs 10
+* batch-size 16
+
+**mAP@0.5 = 0.1683**
+
 ### References
 * **YOLOv8**: https://arxiv.org/pdf/2408.15857
 * **CIoU loss**: https://learnopencv.com/iou-loss-functions-object-detection/#ciou-complete-iou-loss
